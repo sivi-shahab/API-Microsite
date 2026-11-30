@@ -19,6 +19,7 @@ services:
       OCR_BASE_URL: ${OCR_BASE_URL:-http://10.168.105.11:8070}
       # Wajib: OCR API menolak /extract/* tanpa X-API-Key (401).
       OCR_API_KEY: ${OCR_API_KEY:?isi OCR_API_KEY di .env}
+      OCR_VERIFY_SSL: ${OCR_VERIFY_SSL:-true}
       DMS_TIMEOUT: ${DMS_TIMEOUT:-30}
       OCR_TIMEOUT: ${OCR_TIMEOUT:-120}
       MAX_WORKERS: ${MAX_WORKERS:-4}
@@ -30,6 +31,7 @@ services:
       FACE_BASE_URL: ${FACE_BASE_URL:-http://host.docker.internal:8000}
       FACE_API_KEY: ${FACE_API_KEY:-}
       FACE_TIMEOUT: ${FACE_TIMEOUT:-30}
+      FACE_VERIFY_SSL: ${FACE_VERIFY_SSL:-true}
       TZ: ${TZ:-Asia/Jakarta}
     extra_hosts:
       - "host.docker.internal:host-gateway"

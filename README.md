@@ -467,6 +467,7 @@ Semua lewat environment variable. Untuk Docker, isi di `.env` (template `.env.ex
 | `DMS_BASE_URL` | `http://10.191.22.16:8688` | Host DMS-Cardsys (UAT) |
 | `OCR_BASE_URL` | `http://10.168.105.11:8070` | Host OCR API |
 | `OCR_API_KEY` | kosong | Nilai header `X-API-Key` ke OCR API, salah satu key di `API_KEYS` pada `/data/ocr-qwen/.env`. Wajib bila OCR API memakai autentikasi (default production); kosong = header tidak dikirim. |
+| `OCR_VERIFY_SSL` | `true` | `false` = sertifikat SSL OCR API tidak diverifikasi. Hanya berlaku untuk URL `https://`. Pakai sementara saja: koneksi jadi rentan disadap. |
 | `DMS_TIMEOUT` | `30` | Timeout request DMS (detik) |
 | `OCR_TIMEOUT` | `120` | Timeout request OCR (detik) |
 | `MAX_WORKERS` | `4` | Jumlah request OCR paralel (di service: total untuk semua request masuk) |
@@ -476,6 +477,7 @@ Semua lewat environment variable. Untuk Docker, isi di `.env` (template `.env.ex
 | `MAX_TICKETS_PER_REQUEST` | `50` | Service: batas jumlah tiket di `POST /tickets/ocr` |
 | `FACE_BASE_URL` | `http://localhost:8000` | Face Verification Service (CompreFace). Di Docker default `http://host.docker.internal:8000`. |
 | `FACE_API_KEY` | kosong | API key service verification CompreFace (header `x-api-key`). Kosong = similarity tidak dihitung. |
+| `FACE_VERIFY_SSL` | `true` | Sama seperti `OCR_VERIFY_SSL`, untuk Face Verification Service. |
 | `FACE_TIMEOUT` | `30` | Timeout request face verify (detik) |
 | `DATABASE_URL` | kosong | PostgreSQL penyimpan hasil, mis. `postgresql://user:pass@host:5432/db`. Kosong = tidak disimpan. Di Docker diisi otomatis dari `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`. |
 
