@@ -11,7 +11,9 @@ class FaceError(RuntimeError):
 class FaceClient:
     """Klien Face Verification Service (CompreFace) untuk endpoint /api/v1/verification/verify."""
 
-    def __init__(self, base_url: str, api_key: str, timeout_seconds: float, session: requests.Session | None = None):
+    def __init__(self, base_url: str, api_key: str, timeout_seconds: float, session: requests.Session | None = None,
+                 verify_ssl: bool = True):
+        self._verify_ssl = verify_ssl
         self._base_url = base_url
         self._api_key = api_key
         self._timeout = timeout_seconds
@@ -22,7 +24,12 @@ class FaceClient:
         """None bila `FACE_API_KEY` kosong (face matching dimatikan)."""
         if not settings.face_api_key:
             return None
-        return cls(settings.face_base_url, settings.face_api_key, settings.face_timeout_seconds)
+        return cls(
+            settings.face_base_url,
+            settings.face_api_key,
+            settings.face_timeout_seconds,
+            verify_ssl=settings.face_verify_ssl,
+        )
 
     def verify(self, source: bytes, target: bytes) -> float:
         """Similarity wajah `source` (SELFIE) terhadap wajah di `target` (KTP), 0–1; skor tertinggi bila ada beberapa wajah."""
@@ -31,6 +38,7 @@ class FaceClient:
             headers={"x-api-key": self._api_key},
             files={"source_image": _image_part("source", source), "target_image": _image_part("target", target)},
             timeout=self._timeout,
+            verify=self._verify_ssl,
         )
         if not response.ok:
             raise FaceError(f"HTTP {response.status_code} {response.text[:200]}")

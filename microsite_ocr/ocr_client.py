@@ -20,7 +20,9 @@ class OcrClient:
         api_key: str,
         timeout_seconds: float,
         session: requests.Session | None = None,
+        verify_ssl: bool = True,
     ):
+        self._verify_ssl = verify_ssl
         self._base_url = base_url
         self._timeout = timeout_seconds
         self._session = session or requests.Session()
@@ -29,11 +31,18 @@ class OcrClient:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "OcrClient":
-        return cls(settings.ocr_base_url, settings.ocr_api_key, settings.ocr_timeout_seconds)
+        return cls(
+            settings.ocr_base_url,
+            settings.ocr_api_key,
+            settings.ocr_timeout_seconds,
+            verify_ssl=settings.ocr_verify_ssl,
+        )
 
     def is_ready(self, timeout_seconds: float) -> bool:
         try:
-            response = self._session.get(f"{self._base_url}/health", timeout=timeout_seconds)
+            response = self._session.get(
+                f"{self._base_url}/health", timeout=timeout_seconds, verify=self._verify_ssl
+            )
             return response.ok and response.json().get("status") == "ok"
         except (requests.RequestException, ValueError):
             return False
@@ -48,6 +57,7 @@ class OcrClient:
             f"{self._base_url}/extract/{doc_type.value}/base64",
             json={"image": base64.b64encode(file.content).decode("ascii")},
             timeout=self._timeout,
+            verify=self._verify_ssl,
         )
         if not response.ok:
             raise OcrError(f"OCR {doc_type.value} gagal: HTTP {response.status_code} {response.text[:200]}")
