@@ -11,9 +11,13 @@ def _env_str(name: str, default: str) -> str:
     return os.getenv(name, default).strip()
 
 
+# Hanya validasi awalan URL, bukan koneksi; http:// tetap diterima untuk layanan internal.
+_URL_SCHEMES = ("http://", "https://")  # NOSONAR S5332
+
+
 def _env_url(name: str, default: str) -> str:
     value = _env_str(name, default).rstrip("/")
-    if not value.startswith(("http://", "https://")):
+    if not value.startswith(_URL_SCHEMES):
         raise ConfigError(f"{name} harus diawali http:// atau https://, diterima {value!r}")
     return value
 
@@ -25,7 +29,7 @@ def _env_database_url(name: str, default: str) -> str:
 
 def _env_schema(name: str, default: str) -> str:
     value = _env_str(name, default)
-    if value and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value):
+    if value and not re.fullmatch(r"[A-Za-z_]\w*", value, flags=re.ASCII):
         raise ConfigError(f"{name} harus nama schema sederhana (huruf, angka, _), diterima {value!r}")
     return value
 
@@ -51,10 +55,19 @@ def _env_bool(name: str, default: bool) -> bool:
     return raw == "true"
 
 
+# Default endpoint internal (UAT/produksi saat ini). Semuanya bisa diganti lewat env
+# DMS_BASE_URL / OCR_BASE_URL / FACE_BASE_URL. Layanan ini hanya ada di jaringan internal
+# dan saat ini diakses lewat http://. Bila HTTPS tersedia, ganti URL-nya di .env
+# (lihat OCR_VERIFY_SSL / FACE_VERIFY_SSL).
+DEFAULT_DMS_BASE_URL = "http://10.191.22.16:8688"  # NOSONAR S1313 S5332
+DEFAULT_OCR_BASE_URL = "http://10.168.105.11:8070"  # NOSONAR S1313 S5332
+DEFAULT_FACE_BASE_URL = "http://localhost:8000"  # NOSONAR S5332
+
+
 @dataclass(frozen=True)
 class Settings:
-    dms_base_url: str = "http://10.191.22.16:8688"
-    ocr_base_url: str = "http://10.168.105.11:8070"
+    dms_base_url: str = DEFAULT_DMS_BASE_URL
+    ocr_base_url: str = DEFAULT_OCR_BASE_URL
     # Header X-API-Key ke OCR API (salah satu nilai API_KEYS di /data/ocr-qwen/.env).
     # Field rahasia memakai repr=False supaya tidak ikut tercetak bila Settings di-log.
     ocr_api_key: str = field(default="", repr=False)
@@ -75,7 +88,7 @@ class Settings:
     # Schema PostgreSQL tempat tabel microsite_vtt_tms (search_path). Kosong = default server (public).
     db_schema: str = ""
     # Face Verification Service (CompreFace) untuk similarity KTP vs SELFIE. API key kosong = tidak dihitung.
-    face_base_url: str = "http://localhost:8000"
+    face_base_url: str = DEFAULT_FACE_BASE_URL
     face_api_key: str = field(default="", repr=False)
     face_timeout_seconds: float = 30.0
     face_verify_ssl: bool = True

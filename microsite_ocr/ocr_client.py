@@ -22,10 +22,10 @@ class OcrClient:
         session: requests.Session | None = None,
         verify_ssl: bool = True,
     ):
-        self._verify_ssl = verify_ssl
         self._base_url = base_url
         self._timeout = timeout_seconds
         self._session = session or requests.Session()
+        self._verify_ssl = verify_ssl
         if api_key:
             self._session.headers["X-API-Key"] = api_key
 

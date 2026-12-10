@@ -64,20 +64,22 @@ class TicketDownloader:
 
     def _download_document(self, document: DmsDocument, sequence: int) -> bool:
         try:
-            file = self._dms.download(document.node_id)
+            downloaded = self._dms.download(document.node_id)
         except Exception as exc:
             logger.error("Tiket %s: download %s gagal: %s", document.ticket_id, document.node_id, exc)
             return False
 
-        path = self._output_path(document, sequence, file)
-        path.write_bytes(file.content)
-        logger.info("Tiket %s: %s → %s (%d bytes)", document.ticket_id, document.node_id, path, len(file.content))
+        path = self._output_path(document, sequence, downloaded)
+        path.write_bytes(downloaded.content)
+        logger.info(
+            "Tiket %s: %s → %s (%d bytes)", document.ticket_id, document.node_id, path, len(downloaded.content)
+        )
         return True
 
-    def _output_path(self, document: DmsDocument, sequence: int, file: DownloadedFile) -> Path:
+    def _output_path(self, document: DmsDocument, sequence: int, downloaded: DownloadedFile) -> Path:
         # Dokumen kedua dengan jenis yang sama diberi akhiran _2, _3, dst.
         suffix = "" if sequence == 1 else f"_{sequence}"
-        return self._output_dir / f"{document.type.name}_{document.ticket_id}{suffix}.{file_extension(file)}"
+        return self._output_dir / f"{document.type.name}_{document.ticket_id}{suffix}.{file_extension(downloaded)}"
 
 
 def parse_args() -> argparse.Namespace:

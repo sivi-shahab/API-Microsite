@@ -140,9 +140,9 @@ class TicketOcrPipeline:
         label = f"Tiket {document.ticket_id}: {document.type.value} {document.node_id}"
         content = None
         try:
-            file = self._dms.download(document.node_id)
-            content = file.content
-            result.data = self._ocr.extract(document.type, file)
+            downloaded = self._dms.download(document.node_id)
+            content = downloaded.content
+            result.data = self._ocr.extract(document.type, downloaded)
             result.warnings = check_quality(document, result.data)
         except Exception as exc:
             logger.error("%s gagal: %s", label, exc)

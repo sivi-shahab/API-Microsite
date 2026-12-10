@@ -5,6 +5,8 @@ Contoh NPWP masih ilustrasi karena belum ada dokumen NPWP di DMS.
 """
 from fastapi.openapi.models import Example
 
+MSG_INVALID_PARAM = "Parameter tidak valid"
+
 _SELFIE_SKIPPED = "selfie: d70e1b19-a316-4e08-9b36-1d9c127e18ae"
 _KTP_NODE_ID = "71698764-05ff-45f5-9301-537faec89d96"
 
@@ -168,7 +170,7 @@ TICKET_RESPONSES = {
         "tidak_ada": Example(summary="Tiket tidak ditemukan", value=_TICKET_NOT_FOUND),
     }),
     **_ERROR_RESPONSES,
-    422: _json_examples("Parameter tidak valid", {"ticket_id": _TICKET_ID_422}),
+    422: _json_examples(MSG_INVALID_PARAM, {"ticket_id": _TICKET_ID_422}),
     502: _502,
 }
 
@@ -179,7 +181,7 @@ TICKET_BY_TYPE_RESPONSES = {
         "npwp": Example(summary="/ocr/npwp: NPWP berhasil di-OCR (ilustrasi)", value=_TICKET_NPWP),
     }),
     **_ERROR_RESPONSES,
-    422: _json_examples("Parameter tidak valid", {"doc_type": _DOC_TYPE_422, "ticket_id": _TICKET_ID_422}),
+    422: _json_examples(MSG_INVALID_PARAM, {"doc_type": _DOC_TYPE_422, "ticket_id": _TICKET_ID_422}),
     502: _502,
 }
 
@@ -211,5 +213,5 @@ TICKETS_BY_TYPE_RESPONSES = {
         "npwp": Example(summary="/ocr/npwp: NPWP berhasil di-OCR (ilustrasi)", value=[_TICKET_NPWP]),
     }),
     **_ERROR_RESPONSES,
-    422: _json_examples("Parameter tidak valid", {"doc_type": _DOC_TYPE_422, "terlalu_banyak": _TOO_MANY_422}),
+    422: _json_examples(MSG_INVALID_PARAM, {"doc_type": _DOC_TYPE_422, "terlalu_banyak": _TOO_MANY_422}),
 }

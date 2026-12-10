@@ -14,6 +14,7 @@ from .openapi_examples import (
     TICKETS_RESPONSES,
 )
 
+JSON_CONTENT_TYPE = "application/json"
 SCHEMA = "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 NO_AUTH = {"type": "noauth"}
 STATUS_TEXT = {200: "OK", 401: "Unauthorized", 422: "Unprocessable Entity", 502: "Bad Gateway"}
@@ -28,7 +29,7 @@ def _request(method: str, path: str, body: dict | None = None, auth: dict | None
         "url": {"raw": "{{base_url}}" + path, "host": ["{{base_url}}"], "path": path.strip("/").split("/")},
     }
     if body is not None:
-        request["header"].append({"key": "Content-Type", "value": "application/json"})
+        request["header"].append({"key": "Content-Type", "value": JSON_CONTENT_TYPE})
         request["body"] = {"mode": "raw", "raw": json.dumps(body, indent=2), "options": {"raw": {"language": "json"}}}
     if auth is not None:
         request["auth"] = auth
@@ -39,7 +40,7 @@ def _saved_responses(request: dict, responses: dict, pick: dict[int, list[str]] 
     """Contoh response tersimpan (tab Examples di Postman); `pick` memilih status code dan contohnya."""
     saved = []
     for code, response in responses.items():
-        examples = response["content"]["application/json"]["examples"]
+        examples = response["content"][JSON_CONTENT_TYPE]["examples"]
         if pick is not None and code not in pick:
             continue
         for key in examples if pick is None else pick[code]:
@@ -50,7 +51,7 @@ def _saved_responses(request: dict, responses: dict, pick: dict[int, list[str]] 
                 "status": STATUS_TEXT[code],
                 "code": code,
                 "_postman_previewlanguage": "json",
-                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "header": [{"key": "Content-Type", "value": JSON_CONTENT_TYPE}],
                 "body": json.dumps(example["value"], indent=2, ensure_ascii=False),
             })
     return saved

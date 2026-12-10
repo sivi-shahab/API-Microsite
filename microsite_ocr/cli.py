@@ -9,7 +9,9 @@ EXIT_NO_TICKETS = 2
 
 
 def configure_logging() -> None:
-    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT, stream=sys.stderr)
+    # Direview (S4792): log hanya memuat nomor tiket, node id, path, jumlah, dan pesan error;
+    # tidak ada isi gambar, hasil OCR (NIK/nama/alamat), maupun API key.
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT, stream=sys.stderr)  # NOSONAR S4792
 
 
 def ticket_argument_parser(description: str) -> argparse.ArgumentParser:

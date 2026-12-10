@@ -11,13 +11,19 @@ class FaceError(RuntimeError):
 class FaceClient:
     """Klien Face Verification Service (CompreFace) untuk endpoint /api/v1/verification/verify."""
 
-    def __init__(self, base_url: str, api_key: str, timeout_seconds: float, session: requests.Session | None = None,
-                 verify_ssl: bool = True):
-        self._verify_ssl = verify_ssl
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        timeout_seconds: float,
+        session: requests.Session | None = None,
+        verify_ssl: bool = True,
+    ):
         self._base_url = base_url
         self._api_key = api_key
         self._timeout = timeout_seconds
         self._session = session or requests.Session()
+        self._verify_ssl = verify_ssl
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "FaceClient | None":

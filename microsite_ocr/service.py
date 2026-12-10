@@ -205,7 +205,8 @@ def _add_docs_routes(app: FastAPI) -> None:
 def main() -> None:
     import uvicorn
 
-    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
+    # Direview (S4792): lihat cli.configure_logging; log tidak memuat data nasabah maupun API key.
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)  # NOSONAR S4792
     settings = Settings.from_env()
     uvicorn.run(create_app(settings), host=settings.host, port=settings.port)
 
