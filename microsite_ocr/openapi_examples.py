@@ -162,6 +162,24 @@ _502 = _json_examples("Search ke DMS gagal", {
     "dms": Example(value={"detail": "Search DMS gagal: <pesan error>"}),
 })
 
+DOCUMENT_IMAGE_RESPONSES = {
+    200: {
+        "description": "Gambar dokumen (format mengikuti isi file)",
+        "content": {
+            media_type: {"schema": {"type": "string", "format": "binary"}}
+            for media_type in ("image/jpeg", "image/png", "image/webp")
+        },
+    },
+    **_ERROR_RESPONSES,
+    404: _json_examples("Tiket tidak punya dokumen jenis/urutan itu", {
+        "tidak_ada": Example(value={"detail": "Dokumen npwp ke-1 tidak ada di tiket 081156CqJu (tersedia 0)"}),
+    }),
+    422: _json_examples(MSG_INVALID_PARAM, {"ticket_id": _TICKET_ID_422}),
+    502: _json_examples("Search/download DMS gagal, atau file bukan gambar", {
+        "dms": Example(value={"detail": "Ambil dokumen dari DMS gagal: <pesan error>"}),
+    }),
+}
+
 TICKET_RESPONSES = {
     200: _json_examples("Hasil OCR satu tiket", {
         "ktp": Example(summary="KTP berhasil di-OCR", value=_TICKET_KTP),

@@ -6,6 +6,7 @@ Contoh:
 import json
 
 from .openapi_examples import (
+    DOCUMENT_IMAGE_RESPONSES,
     HEALTH_RESPONSES,
     TICKET_BY_TYPE_RESPONSES,
     TICKET_RESPONSES,
@@ -17,7 +18,7 @@ from .openapi_examples import (
 JSON_CONTENT_TYPE = "application/json"
 SCHEMA = "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 NO_AUTH = {"type": "noauth"}
-STATUS_TEXT = {200: "OK", 401: "Unauthorized", 422: "Unprocessable Entity", 502: "Bad Gateway"}
+STATUS_TEXT = {200: "OK", 401: "Unauthorized", 404: "Not Found", 422: "Unprocessable Entity", 502: "Bad Gateway"}
 
 TWO_TICKETS = TICKETS_REQUEST_EXAMPLES["dua_tiket"]["value"]
 
@@ -40,9 +41,9 @@ def _saved_responses(request: dict, responses: dict, pick: dict[int, list[str]] 
     """Contoh response tersimpan (tab Examples di Postman); `pick` memilih status code dan contohnya."""
     saved = []
     for code, response in responses.items():
-        examples = response["content"][JSON_CONTENT_TYPE]["examples"]
         if pick is not None and code not in pick:
             continue
+        examples = response["content"][JSON_CONTENT_TYPE]["examples"]
         for key in examples if pick is None else pick[code]:
             example = examples[key]
             saved.append({
@@ -93,6 +94,12 @@ def build_collection() -> dict:
               _request("POST", "/tickets/ocr/npwp", TWO_TICKETS), TICKETS_BY_TYPE_RESPONSES,
               pick={200: ["npwp_kosong", "npwp"], 401: ["api_key"], 422: ["terlalu_banyak"]}),
     ]
+    show = "Gambar asli dari DMS (tanpa OCR). `?index=2` untuk dokumen sejenis berikutnya."
+    documents = [
+        _item(f"Show {label}", show, _request("GET", f"/tickets/{{{{ticket_id}}}}/documents/{label.lower()}"),
+              DOCUMENT_IMAGE_RESPONSES, pick={401: ["api_key"], 404: ["tidak_ada"], 502: ["dms"]})
+        for label in ("KTP", "NPWP")
+    ]
     errors = [
         _item("401 tanpa API key", "Request tanpa header `X-API-Key`.",
               _request("GET", "/tickets/{{ticket_id}}/ocr/ktp", auth=NO_AUTH), TICKET_BY_TYPE_RESPONSES,
@@ -126,6 +133,7 @@ def build_collection() -> dict:
                                      _request("GET", "/health", auth=NO_AUTH), HEALTH_RESPONSES)]),
             _folder("Satu tiket", single, "Nomor tiket diambil dari variabel `ticket_id`."),
             _folder("Beberapa tiket", batch, "Body `{\"ticket_ids\": [...]}`, maksimal `MAX_TICKETS_PER_REQUEST`."),
+            _folder("Lihat dokumen", documents, "Response berupa gambar."),
             _folder("Contoh error", errors),
         ],
     }

@@ -1263,6 +1263,230 @@
       ]
     },
     {
+      "name": "Lihat dokumen",
+      "description": "Response berupa gambar.",
+      "item": [
+        {
+          "name": "Show KTP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/ktp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tickets",
+                "{{ticket_id}}",
+                "documents",
+                "ktp"
+              ]
+            },
+            "description": "Gambar asli dari DMS (tanpa OCR). `?index=2` untuk dokumen sejenis berikutnya.\n\nContoh response (401 `X-API-Key` tidak dikirim atau salah):\n\n```json\n{\n  \"detail\": \"X-API-Key tidak valid\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "401 `X-API-Key` tidak dikirim atau salah",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/ktp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tickets",
+                    "{{ticket_id}}",
+                    "documents",
+                    "ktp"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"X-API-Key tidak valid\"\n}"
+            },
+            {
+              "name": "404 Tiket tidak punya dokumen jenis/urutan itu",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/ktp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tickets",
+                    "{{ticket_id}}",
+                    "documents",
+                    "ktp"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Dokumen npwp ke-1 tidak ada di tiket 081156CqJu (tersedia 0)\"\n}"
+            },
+            {
+              "name": "502 Search/download DMS gagal, atau file bukan gambar",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/ktp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tickets",
+                    "{{ticket_id}}",
+                    "documents",
+                    "ktp"
+                  ]
+                }
+              },
+              "status": "Bad Gateway",
+              "code": 502,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Ambil dokumen dari DMS gagal: <pesan error>\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Show NPWP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/npwp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tickets",
+                "{{ticket_id}}",
+                "documents",
+                "npwp"
+              ]
+            },
+            "description": "Gambar asli dari DMS (tanpa OCR). `?index=2` untuk dokumen sejenis berikutnya.\n\nContoh response (401 `X-API-Key` tidak dikirim atau salah):\n\n```json\n{\n  \"detail\": \"X-API-Key tidak valid\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "401 `X-API-Key` tidak dikirim atau salah",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/npwp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tickets",
+                    "{{ticket_id}}",
+                    "documents",
+                    "npwp"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"X-API-Key tidak valid\"\n}"
+            },
+            {
+              "name": "404 Tiket tidak punya dokumen jenis/urutan itu",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/npwp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tickets",
+                    "{{ticket_id}}",
+                    "documents",
+                    "npwp"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Dokumen npwp ke-1 tidak ada di tiket 081156CqJu (tersedia 0)\"\n}"
+            },
+            {
+              "name": "502 Search/download DMS gagal, atau file bukan gambar",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/tickets/{{ticket_id}}/documents/npwp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tickets",
+                    "{{ticket_id}}",
+                    "documents",
+                    "npwp"
+                  ]
+                }
+              },
+              "status": "Bad Gateway",
+              "code": 502,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Ambil dokumen dari DMS gagal: <pesan error>\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Contoh error",
       "description": "",
       "item": [

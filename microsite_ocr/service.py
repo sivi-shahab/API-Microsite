@@ -4,6 +4,7 @@ Contoh:
     python -m microsite_ocr.service
     curl localhost:8090/tickets/081156CqJu/ocr
     curl localhost:8090/tickets/081156CqJu/ocr/ktp
+    curl localhost:8090/tickets/081156CqJu/documents/ktp -o ktp.jpg
 """
 import logging
 import secrets
@@ -11,7 +12,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Body, Depends, FastAPI, HTTPException, Path as PathParam, Request, Security
+from fastapi import Body, Depends, FastAPI, HTTPException, Path as PathParam, Query, Request, Response, Security
 from fastapi.openapi.docs import get_swagger_ui_html, get_swagger_ui_oauth2_redirect_html
 from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
@@ -20,9 +21,11 @@ from pydantic import BaseModel, Field, StringConstraints
 from .cli import LOG_FORMAT
 from .config import Settings
 from .dms_client import DmsClient
+from .document_viewer import DocumentNotFoundError, DocumentViewer
 from .documents import DocumentType
 from .ocr_client import OcrClient
 from .openapi_examples import (
+    DOCUMENT_IMAGE_RESPONSES,
     HEALTH_RESPONSES,
     TICKET_BY_TYPE_RESPONSES,
     TICKET_ID_EXAMPLES,
@@ -47,6 +50,7 @@ TicketIdPath = Annotated[
     str, PathParam(pattern=TICKET_ID_PATTERN, description="Nomor tiket (NomorDokumen)", openapi_examples=TICKET_ID_EXAMPLES)
 ]
 OcrDocType = Annotated[Literal["ktp", "npwp"], PathParam(description="Jenis dokumen yang di-OCR")]
+ViewDocType = Annotated[Literal["ktp", "npwp"], PathParam(description="Jenis dokumen yang ditampilkan")]
 
 
 class TicketsRequest(BaseModel):
@@ -77,6 +81,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     dms = DmsClient.from_settings(settings)
     ocr = OcrClient.from_settings(settings)
+    viewer = DocumentViewer(dms)
     recorder = HitRecorder.from_settings(settings)
 
     app = FastAPI(
@@ -149,6 +154,43 @@ def create_app(settings: Settings) -> FastAPI:
     )
     def ocr_tickets_by_type(request: Request, body: TicketsBody, doc_type: OcrDocType) -> list[TicketResult]:
         return _run_many(request, body, doc_types=[DocumentType(doc_type)])
+
+    @app.get(
+        "/tickets/{ticket_id}/documents/{doc_type}",
+        response_class=Response,
+        dependencies=[Depends(require_api_key)],
+        tags=["Dokumen"],
+        summary="Tampilkan gambar KTP atau NPWP satu tiket",
+        description="Gambar asli dari DMS, tanpa OCR dan tanpa disimpan ke database. Bila ada beberapa dokumen "
+                    "sejenis, `index=1` (default) adalah yang terbaru; jumlahnya ada di header `X-Document-Count`.",
+        responses=DOCUMENT_IMAGE_RESPONSES,
+    )
+    def show_document(
+        ticket_id: TicketIdPath,
+        doc_type: ViewDocType,
+        index: Annotated[int, Query(ge=1, description="Urutan dokumen sejenis, 1 = terbaru")] = 1,
+    ) -> Response:
+        try:
+            image = viewer.show(ticket_id, DocumentType(doc_type), index)
+        except DocumentNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from None
+        except Exception as exc:
+            logger.error("Tiket %s: tampilkan %s gagal: %s", ticket_id, doc_type, exc)
+            raise HTTPException(status_code=502, detail=f"Ambil dokumen dari DMS gagal: {exc}") from None
+
+        logger.info("Tiket %s: %s %s ditampilkan", ticket_id, doc_type, image.document.node_id)
+        # Nama file sengaja tanpa NIK; data pribadi tidak boleh tersimpan di cache browser/proxy.
+        filename = f"{image.document.type.name}_{ticket_id}.{image.extension}"
+        return Response(
+            content=image.content,
+            media_type=image.content_type,
+            headers={
+                "Content-Disposition": f'inline; filename="{filename}"',
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "X-Document-Count": str(image.total),
+            },
+        )
 
     def _run_one(request: Request, ticket_id: str, doc_types: list[DocumentType] | None) -> TicketResult:
         [result] = _pipeline(request).run([ticket_id], doc_types)

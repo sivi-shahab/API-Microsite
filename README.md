@@ -79,10 +79,25 @@ venv/bin/python -m microsite_ocr.postman > microsite_ocr.postman_collection.json
 | `GET /health` | `{"status":"ok"\|"degraded","dms_reachable":bool,"ocr_ready":bool}`. Tidak butuh API key. |
 | `GET /tickets/{ticket_id}/ocr` | OCR semua KTP/NPWP dalam satu tiket. Body = satu objek tiket (format sama dengan [Output](#output)). |
 | `GET /tickets/{ticket_id}/ocr/ktp`<br>`GET /tickets/{ticket_id}/ocr/npwp` | Sama, tetapi hanya KTP **atau** hanya NPWP yang di-download dan di-OCR. Dokumen jenis lain masuk `skipped`. |
+| `GET /tickets/{ticket_id}/documents/ktp`<br>`GET /tickets/{ticket_id}/documents/npwp` | Tampilkan gambar KTP/NPWP (lihat [Tampilkan KTP/NPWP](#tampilkan-ktpnpwp)). |
 | `POST /tickets/ocr` | OCR beberapa tiket. Body `{"ticket_ids": ["081156CqJu", "020803XGC9"]}`, response array objek tiket, urutan sesuai input, duplikat dibuang. |
 | `POST /tickets/ocr/ktp`<br>`POST /tickets/ocr/npwp` | Sama dengan `POST /tickets/ocr`, tetapi hanya satu jenis dokumen. |
 
 Di endpoint per jenis, dokumen yang `supports_ocr` tapi bukan jenis yang diminta tidak di-download dan dicatat di `skipped` dengan format yang sama dengan SELFIE. Tiket tanpa dokumen jenis itu tetap HTTP 200.
+
+#### Tampilkan KTP/NPWP
+
+Mengembalikan gambar asli dari DMS (`image/jpeg`, `image/png`, atau `image/webp`), tanpa OCR dan tanpa menulis ke database. Wajib header `X-API-Key`, jadi tidak bisa dibuka langsung lewat address bar atau `<img src>`; dari browser pakai **Try it out** di `/docs` (gambarnya tampil di halaman), atau dari aplikasi ambil lewat `fetch` lalu tampilkan sebagai blob.
+
+```bash
+KEY=$(grep '^SERVICE_API_KEY=' .env | cut -d= -f2-)
+curl -H "X-API-Key: $KEY" -o ktp.jpg http://localhost:8090/tickets/081156CqJu/documents/ktp
+curl -H "X-API-Key: $KEY" -o npwp.jpg "http://localhost:8090/tickets/<tiket>/documents/npwp?index=1"
+```
+
+- Beberapa dokumen sejenis: `index=1` (default) yang terbaru; jumlahnya di header `X-Document-Count`.
+- `404` tiket tidak punya dokumen itu, `502` DMS gagal atau file bukan gambar.
+- Response memakai `Cache-Control: no-store`; setiap akses dicatat di log (nomor tiket dan node id). Hapus file hasil unduhan bila sudah tidak dipakai (UU PDP).
 
 #### Contoh curl
 
@@ -605,6 +620,7 @@ microsite_ocr/
 ├── download.py     # CLI download: TicketDownloader, simpan file per tiket
 ├── config.py       # Settings dari env var (validasi + rahasia tidak ikut repr)
 ├── cli.py          # Bagian bersama kedua CLI: logging, argumen tiket, load_ticket_ids
+├── document_viewer.py  # DocumentViewer: ambil gambar KTP/NPWP untuk ditampilkan
 ├── documents.py    # DocumentType, classify_filename, DmsDocument, DownloadedFile, ProcessedDocument
 ├── images.py       # detect_image_type dari signature file
 ├── dms_client.py   # DmsClient: search_by_ticket, download
